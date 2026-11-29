@@ -1,16 +1,53 @@
-# React + Vite
+# Áurea · Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Frontend de la librería Áurea, creado con React y Vite. El diseño sigue `docs/Canvas_Estilo_Visual_Aurea.pdf` y la estructura inicial sigue `docs/Documento_Arquitectura.pdf`.
 
-Currently, two official plugins are available:
+## Abrir en VS Code
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. En GitHub Desktop, abre **Repository → Open in Visual Studio Code**.
+2. En VS Code, abre **Terminal → New Terminal**.
+3. Ejecuta `npm install` la primera vez y después `npm run dev`.
+4. Abre la dirección local que muestra Vite, normalmente `http://localhost:5173`.
 
-## React Compiler
+## Pantallas disponibles
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- `/catalogo`: búsqueda, filtros y tarjetas de libros.
+- `/catalogo/1`: detalle de un libro y cantidad hasta el stock disponible.
+- `/registro` y `/login`: formularios de cuenta.
+- `/carrito` y `/checkout`: resumen del carrito y formulario de compra.
+- `/mi-cuenta`, `/direcciones` y `/mis-pedidos`: datos y pedidos del cliente.
+- `/admin`: resumen, productos, categorías y pedidos para administración.
 
-## Expanding the ESLint configuration
+## Estado de la integración
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Mientras `VITE_API_URL` esté vacío, el catálogo usa los ocho libros del canvas. El panel administrativo muestra ejemplos, las demás pantallas permiten revisar su diseño y el carrito funciona localmente. Los formularios avisan que no pueden guardar datos. No se crea un usuario, un pedido ni un cobro real.
+
+Cuando el equipo entregue la API, crea un archivo `.env` con `VITE_API_URL=http://localhost:PUERTO/api`. Confirma con el equipo los nombres de rutas, campos, respuestas y roles antes de dar por terminada la integración. Los archivos de `src/services/` contienen las llamadas propuestas y son el lugar donde se ajusta el contrato. El carrito también deberá sincronizarse con la API. Nunca subas `.env` a GitHub.
+
+El código usa componentes de React, `useState`, `useEffect`, `useContext`, `fetch` y `async/await`, igual que el proyecto trabajado en clase. Se separaron páginas, componentes y servicios para poder encontrar cada parte en VS Code.
+
+## Imágenes de los libros
+
+Guarda las portadas en `public/libros/`. Por ejemplo, agrega `public/libros/don-quijote.jpg` y en el objeto correspondiente de `src/data/librosDemo.js` escribe `imagenUrl: '/libros/don-quijote.jpg',`. La portada se verá tanto en el catálogo como en el detalle y el carrito. Si el libro no tiene `imagenUrl` o la imagen falla, se muestra la portada de color del canvas. Usa nombres de archivo en minúsculas y sin espacios.
+
+## Verificación
+
+```bash
+npm run lint
+npm run build
+```
+
+## Capturas sugeridas para mostrar el avance
+
+1. VS Code con el explorador abierto y las carpetas `components`, `pages`, `context` y `services` visibles.
+2. La terminal mostrando `npm run dev` y la dirección local.
+3. Catálogo completo en el navegador.
+4. Búsqueda o filtro de categoría funcionando.
+5. Detalle de un libro con cantidad y stock.
+6. Carrito con un libro agregado y el resumen.
+7. Formularios de registro e inicio de sesión, mostrando el aviso de demostración.
+8. Mi cuenta, direcciones, pedidos y checkout.
+9. Panel administrativo con sus cuatro secciones.
+10. Vista móvil del catálogo y de un formulario desde las herramientas de desarrollo del navegador.
+
+Para evidencias del curso, utiliza las instrucciones específicas de tu docente si pide otras capturas.
