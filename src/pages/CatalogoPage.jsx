@@ -4,11 +4,11 @@ import Loader from '../components/Loader'
 import MensajeError from '../components/MensajeError'
 import { CarritoContext } from '../context/CarritoContext'
 import { obtenerProductos } from '../services/productosService'
-import { isDemo } from '../services/api'
+import { modoDemostracion } from '../services/api'
 
 function CatalogoPage() {
   const [productos, setProductos] = useState([])
-  const [isLoading, setIsLoading] = useState(true)
+  const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
   const [intento, setIntento] = useState(0)
   const [busqueda, setBusqueda] = useState('')
@@ -23,10 +23,10 @@ function CatalogoPage() {
         const datos = await obtenerProductos({ signal: controlador.signal })
         setProductos(datos)
         setError(null)
-      } catch (err) {
-        if (err.name !== 'AbortError') setError(err.message)
+      } catch (fallo) {
+        if (fallo.name !== 'AbortError') setError(fallo.message)
       } finally {
-        if (!controlador.signal.aborted) setIsLoading(false)
+        if (!controlador.signal.aborted) setCargando(false)
       }
     }
 
@@ -58,11 +58,11 @@ function CatalogoPage() {
             type="search"
             placeholder="Ej. Odisea"
             value={busqueda}
-            onChange={(e) => setBusqueda(e.target.value)}
+            onChange={(evento) => setBusqueda(evento.target.value)}
           />
         </label>
       </section>
-      {isDemo && (
+      {modoDemostracion && (
         <p className="demo-note">
           Vista de demostración · Los libros son ejemplos del canvas.
         </p>
@@ -75,13 +75,13 @@ function CatalogoPage() {
           </button>
         </div>
       )}
-      {isLoading ? (
+      {cargando ? (
         <Loader />
       ) : error ? (
         <MensajeError
           mensaje={error}
           onReintentar={() => {
-            setIsLoading(true)
+            setCargando(true)
             setIntento((n) => n + 1)
           }}
         />

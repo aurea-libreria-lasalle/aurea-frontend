@@ -1,11 +1,11 @@
-import { api, isDemo } from './api'
+import { api, modoDemostracion } from './api'
 import { librosDemo } from '../data/librosDemo'
 
 export async function obtenerProductos({ signal } = {}) {
-  return isDemo ? librosDemo : api('/productos', { signal })
+  return modoDemostracion ? librosDemo : api('/productos', { signal })
 }
 export async function obtenerProducto(id, { signal } = {}) {
-  return isDemo
+  return modoDemostracion
     ? librosDemo.find((libro) => libro.id === Number(id)) || null
     : api(`/productos/${id}`, { signal })
 }

@@ -3,13 +3,13 @@ import { Link } from 'react-router-dom'
 import PortadaLibro from '../components/PortadaLibro'
 import { CarritoContext } from '../context/CarritoContext'
 import { formatoMoneda } from '../utils/formatoMoneda'
-import { isDemo } from '../services/api'
+import { modoDemostracion } from '../services/api'
 
 function CarritoPage() {
-  const { items, subtotal, cambiarCantidad, eliminar } = useContext(CarritoContext)
+  const { articulos, subtotal, cambiarCantidad, eliminar } = useContext(CarritoContext)
   // Solo para la vista de demostración: el backend calculará estos importes reales.
   const envioDemo = subtotal >= 999 ? 0 : 99
-  if (!items.length)
+  if (!articulos.length)
     return (
       <div className="page-container empty-cart">
         <p className="eyebrow">Tu selección</p>
@@ -24,14 +24,14 @@ function CarritoPage() {
     <div className="page-container cart-page">
       <p className="eyebrow">Tu selección</p>
       <h1>Carrito</h1>
-      {isDemo && (
+      {modoDemostracion && (
         <p className="demo-note">
           Vista de demostración · El pedido y el cobro requieren la API del equipo.
         </p>
       )}
       <div className="cart-grid">
         <div className="cart-items">
-          {items.map(({ producto, cantidad }) => (
+          {articulos.map(({ producto, cantidad }) => (
             <article className="cart-item" key={producto.id}>
               <Link to={`/catalogo/${producto.id}`} className="cart-cover">
                 <PortadaLibro libro={producto} />
