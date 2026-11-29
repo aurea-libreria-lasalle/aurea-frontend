@@ -1,12 +1,15 @@
-function MensajeError({ mensaje, onReintentar }) {
+function MensajeError({ titulo = 'No pudimos cargar los libros', mensaje, onReintentar }) {
   return (
     <div className="state-box" role="alert">
-      <h2>No pudimos cargar los libros</h2>
+      <h2>{titulo}</h2>
       <p>{mensaje}</p>
-      <button className="button button-outline" onClick={onReintentar}>
-        Reintentar
-      </button>
+      {onReintentar && (
+        <button className="button button-outline" onClick={onReintentar} type="button">
+          Reintentar
+        </button>
+      )}
     </div>
   )
 }
 export default MensajeError
+
