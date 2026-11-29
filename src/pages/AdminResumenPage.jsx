@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import Loader from '../components/Loader'
-import { librosDemo } from '../data/librosDemo'
 import { modoDemostracion } from '../services/api'
 import { obtenerResumen } from '../services/adminService'
 import { formatoMoneda } from '../utils/formatoMoneda'
 
-const ejemplo = { totalPedidos: 128, ventasTotales: 46320, productosStockBajo: 4 }
+const ejemplo = { totalPedidos: 128, ventasTotales: 46320, productosStockBajo: 0 }
 
 function AdminResumenPage() {
   const [resumen, setResumen] = useState(modoDemostracion ? ejemplo : null)
@@ -40,31 +39,6 @@ function AdminResumenPage() {
               <strong>{resumen.productosStockBajo}</strong>
             </div>
           </div>
-          {modoDemostracion && (
-            <section className="admin-section">
-              <h2>Libros con stock bajo</h2>
-              <div className="table-scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Libro</th>
-                      <th>Categoría</th>
-                      <th>Stock</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {librosDemo.filter((libro) => libro.stock <= 5).map((libro) => (
-                      <tr key={libro.id}>
-                        <td>{libro.nombre}</td>
-                        <td>{libro.categoria}</td>
-                        <td>{libro.stock}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          )}
         </>
       )}
     </>
