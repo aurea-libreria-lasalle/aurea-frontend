@@ -1,9 +1,9 @@
-const API_URL = import.meta.env.VITE_API_URL?.replace(/\/$/, '')
-export const isDemo = !API_URL
+const URL_API = import.meta.env.VITE_API_URL?.replace(/\/$/, '')
+export const modoDemostracion = !URL_API
 
 export async function api(ruta, opciones = {}) {
-  if (!API_URL) throw new Error('La API no está configurada')
-  const respuesta = await fetch(`${API_URL}${ruta}`, {
+  if (!URL_API) throw new Error('La API no está configurada')
+  const respuesta = await fetch(`${URL_API}${ruta}`, {
     ...opciones,
     headers: { 'Content-Type': 'application/json', ...opciones.headers },
   })

@@ -11,7 +11,7 @@ function ProductoPage() {
   const { id } = useParams()
   const [producto, setProducto] = useState(null)
   const [cantidad, setCantidad] = useState(1)
-  const [isLoading, setIsLoading] = useState(true)
+  const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
   const [intento, setIntento] = useState(0)
   const { agregar, mensaje, setMensaje } = useContext(CarritoContext)
@@ -24,10 +24,10 @@ function ProductoPage() {
         const dato = await obtenerProducto(id, { signal: controlador.signal })
         setProducto(dato)
         setError(null)
-      } catch (err) {
-        if (err.name !== 'AbortError') setError(err.message)
+      } catch (fallo) {
+        if (fallo.name !== 'AbortError') setError(fallo.message)
       } finally {
-        if (!controlador.signal.aborted) setIsLoading(false)
+        if (!controlador.signal.aborted) setCargando(false)
       }
     }
 
@@ -35,7 +35,7 @@ function ProductoPage() {
     return () => controlador.abort()
   }, [id, intento])
 
-  if (isLoading)
+  if (cargando)
     return (
       <div className="page-container">
         <Loader texto="Cargando libro…" />
@@ -47,7 +47,7 @@ function ProductoPage() {
         <MensajeError
           mensaje={error}
           onReintentar={() => {
-            setIsLoading(true)
+            setCargando(true)
             setIntento((n) => n + 1)
           }}
         />

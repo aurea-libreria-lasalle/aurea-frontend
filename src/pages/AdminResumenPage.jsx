@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { librosDemo } from '../data/librosDemo'
-import { isDemo } from '../services/api'
+import { modoDemostracion } from '../services/api'
 import { formatoMoneda } from '../utils/formatoMoneda'
 
 const pedidosDemo = [
@@ -12,7 +12,7 @@ const pedidosDemo = [
 ]
 
 function AdminResumenPage() {
-  if (!isDemo)
+  if (!modoDemostracion)
     return (
       <div className="page-container info-page">
         <p className="eyebrow">Administración</p>
@@ -42,7 +42,7 @@ function AdminResumenPage() {
         <p className="eyebrow">Panel de administración</p>
         <h1>Resumen</h1>
         <p className="demo-note">
-          {isDemo
+          {modoDemostracion
             ? 'Vista de demostración · Las cifras son ejemplos del canvas.'
             : 'El panel administrativo requiere autenticación y endpoints del backend.'}
         </p>
