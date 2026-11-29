@@ -24,6 +24,7 @@ Mientras `VITE_API_URL` esté vacío, el catálogo usa los ocho libros del canva
 ```bash
 npm run lint
 npm run build
+npm run format
 ```
 
 ## Capturas sugeridas para mostrar el avance
