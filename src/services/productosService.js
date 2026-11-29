@@ -1,5 +1,4 @@
 import { api, modoDemostracion } from './api'
-import { librosDemo } from '../data/librosDemo'
 
 export function normalizarProducto(producto) {
   return {
@@ -12,21 +11,12 @@ export function normalizarProducto(producto) {
 }
 
 export async function obtenerCategoriasCatalogo({ signal } = {}) {
-  if (modoDemostracion) {
-    return [...new Set(librosDemo.map((libro) => libro.categoria))]
-      .map((nombre) => ({ id: nombre, nombre }))
-  }
+  if (modoDemostracion) return []
   return api('/categorias', { signal })
 }
 
 export async function obtenerProductos({ categoriaId = '', buscar = '', signal } = {}) {
-  if (modoDemostracion) {
-    return librosDemo.filter((libro) =>
-      (!categoriaId || libro.categoria === categoriaId) &&
-      `${libro.nombre} ${libro.autor}`.toLocaleLowerCase('es')
-        .includes(buscar.toLocaleLowerCase('es').trim()),
-    )
-  }
+  if (modoDemostracion) return []
 
   const parametros = new URLSearchParams()
   if (categoriaId) parametros.set('categoriaId', categoriaId)
@@ -37,7 +27,7 @@ export async function obtenerProductos({ categoriaId = '', buscar = '', signal }
 }
 
 export async function obtenerProducto(id, { signal } = {}) {
-  if (modoDemostracion) return librosDemo.find((libro) => libro.id === Number(id)) || null
+  if (modoDemostracion) return null
   const producto = await api(`/productos/${id}`, { signal })
   return producto ? normalizarProducto(producto) : null
 }

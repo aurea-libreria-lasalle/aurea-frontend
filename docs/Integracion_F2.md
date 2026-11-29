@@ -2,8 +2,8 @@
 
 Esta parte del frontend pertenece a F2. El catálogo consulta categorías y productos;
 el detalle consulta un producto; el carrito de usuarios con sesión consulta y modifica
-los artículos mediante la API. Mientras `VITE_API_URL` esté vacío, se conservan los
-libros y el carrito de demostración para revisar el diseño.
+los artículos mediante la API. Mientras `VITE_API_URL` esté vacío, el catálogo
+no muestra libros y el carrito de demostración queda vacío.
 
 ## Rutas que espera el frontend
 

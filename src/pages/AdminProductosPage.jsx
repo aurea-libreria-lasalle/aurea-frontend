@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react'
 import FormularioBase from '../components/FormularioBase'
 import Loader from '../components/Loader'
-import { librosDemo } from '../data/librosDemo'
 import { modoDemostracion } from '../services/api'
 import { crearProducto, actualizarProducto, desactivarProducto } from '../services/adminService'
 import { obtenerProductos } from '../services/productosService'
 import { formatoMoneda } from '../utils/formatoMoneda'
 
 function AdminProductosPage() {
-  const [productos, setProductos] = useState(modoDemostracion ? librosDemo : [])
+  const [productos, setProductos] = useState([])
   const [editando, setEditando] = useState(null)
   const [cargando, setCargando] = useState(!modoDemostracion)
   const [error, setError] = useState('')
@@ -66,7 +65,7 @@ function AdminProductosPage() {
     <>
       <p className="eyebrow">Administración</p>
       <h1>Productos</h1>
-      {modoDemostracion && <p className="demo-note">Lista de ejemplo. Guardar y desactivar requieren la API.</p>}
+      {modoDemostracion && <p className="demo-note">Los productos se mostrarán cuando se conecte la API.</p>}
       {cargando ? (
         <Loader texto="Cargando productos…" />
       ) : productos.length ? (

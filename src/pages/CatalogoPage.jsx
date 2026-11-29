@@ -81,7 +81,7 @@ function CatalogoPage() {
       </section>
       {modoDemostracion && (
         <p className="demo-note">
-          Vista de demostración · Los libros son ejemplos del canvas.
+          El catálogo mostrará los libros cuando se conecte la API del equipo.
         </p>
       )}
       {mensaje && (
@@ -148,23 +148,27 @@ function CatalogoPage() {
             </div>
           ) : (
             <div className="state-box">
-              <h2>No encontramos libros</h2>
-              <p>Prueba otra búsqueda o categoría.</p>
-              <button
-                className="button button-outline"
-                type="button"
-                onClick={() => {
-                  if (busqueda || categoriaId) {
-                    setBusqueda('')
-                    setCategoriaId('')
-                  } else {
-                    setIntento((n) => n + 1)
-                  }
-                  setCargando(true)
-                }}
-              >
-                Ver todo el catálogo
-              </button>
+              <h2>{modoDemostracion ? 'Catálogo pendiente de conexión' : 'No encontramos libros'}</h2>
+              <p>{modoDemostracion
+                ? 'Los productos aparecerán aquí cuando esté lista la API.'
+                : 'Prueba otra búsqueda o categoría.'}</p>
+              {!modoDemostracion && (
+                <button
+                  className="button button-outline"
+                  type="button"
+                  onClick={() => {
+                    if (busqueda || categoriaId) {
+                      setBusqueda('')
+                      setCategoriaId('')
+                    } else {
+                      setIntento((n) => n + 1)
+                    }
+                    setCargando(true)
+                  }}
+                >
+                  Ver todo el catálogo
+                </button>
+              )}
             </div>
           )}
         </>
