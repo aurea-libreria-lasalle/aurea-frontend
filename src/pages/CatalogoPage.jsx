@@ -3,24 +3,44 @@ import ProductoCard from '../components/ProductoCard'
 import Loader from '../components/Loader'
 import MensajeError from '../components/MensajeError'
 import { CarritoContext } from '../context/CarritoContext'
-import { obtenerProductos } from '../services/productosService'
+import { obtenerCategoriasCatalogo, obtenerProductos } from '../services/productosService'
 import { modoDemostracion } from '../services/api'
 
 function CatalogoPage() {
   const [productos, setProductos] = useState([])
+  const [categorias, setCategorias] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
+  const [errorCategorias, setErrorCategorias] = useState('')
   const [intento, setIntento] = useState(0)
+  const [intentoCategorias, setIntentoCategorias] = useState(0)
   const [busqueda, setBusqueda] = useState('')
-  const [categoria, setCategoria] = useState('Todos')
-  const { mensaje, setMensaje } = useContext(CarritoContext)
+  const [categoriaId, setCategoriaId] = useState('')
+  const { mensaje, setMensaje, errorCarrito } = useContext(CarritoContext)
+
+  useEffect(() => {
+    const controlador = new AbortController()
+    obtenerCategoriasCatalogo({ signal: controlador.signal })
+      .then((datos) => {
+        setCategorias(datos)
+        setErrorCategorias('')
+      })
+      .catch((fallo) => {
+        if (fallo.name !== 'AbortError') setErrorCategorias(fallo.message)
+      })
+    return () => controlador.abort()
+  }, [intentoCategorias])
 
   useEffect(() => {
     const controlador = new AbortController()
 
     async function cargarProductos() {
       try {
-        const datos = await obtenerProductos({ signal: controlador.signal })
+        const datos = await obtenerProductos({
+          categoriaId,
+          buscar: busqueda,
+          signal: controlador.signal,
+        })
         setProductos(datos)
         setError(null)
       } catch (fallo) {
@@ -30,18 +50,12 @@ function CatalogoPage() {
       }
     }
 
-    cargarProductos()
-    return () => controlador.abort()
-  }, [intento])
-
-  const categorias = ['Todos', ...new Set(productos.map((libro) => libro.categoria))]
-  const filtrados = productos.filter(
-    (libro) =>
-      (categoria === 'Todos' || libro.categoria === categoria) &&
-      `${libro.nombre} ${libro.autor}`
-        .toLocaleLowerCase('es')
-        .includes(busqueda.toLocaleLowerCase('es').trim()),
-  )
+    const espera = setTimeout(cargarProductos, 250)
+    return () => {
+      clearTimeout(espera)
+      controlador.abort()
+    }
+  }, [categoriaId, busqueda, intento])
 
   return (
     <div className="page-container catalog-page">
@@ -58,7 +72,10 @@ function CatalogoPage() {
             type="search"
             placeholder="Ej. Odisea"
             value={busqueda}
-            onChange={(evento) => setBusqueda(evento.target.value)}
+            onChange={(evento) => {
+              setBusqueda(evento.target.value)
+              setCargando(true)
+            }}
           />
         </label>
       </section>
@@ -75,6 +92,7 @@ function CatalogoPage() {
           </button>
         </div>
       )}
+      {errorCarrito && <p className="form-error" role="alert">{errorCarrito}</p>}
       {cargando ? (
         <Loader />
       ) : error ? (
@@ -87,31 +105,44 @@ function CatalogoPage() {
         />
       ) : (
         <>
+          {errorCategorias && (
+            <p className="form-error" role="alert">
+              No se cargaron las categorías: {errorCategorias}{' '}
+              <button type="button" onClick={() => setIntentoCategorias((n) => n + 1)}>
+                Reintentar
+              </button>
+            </p>
+          )}
           <div className="filters">
             <div
               className="filter-buttons"
               role="group"
               aria-label="Filtrar por categoría"
             >
-              {categorias.map((nombre) => (
+              {[{ id: '', nombre: 'Todos' }, ...categorias].map((categoria) => (
                 <button
-                  key={nombre}
-                  className={`filter-button${categoria === nombre ? ' active' : ''}`}
+                  key={categoria.id || 'todos'}
+                  className={`filter-button${categoriaId === String(categoria.id) ? ' active' : ''}`}
                   type="button"
-                  onClick={() => setCategoria(nombre)}
-                  aria-pressed={categoria === nombre}
+                  onClick={() => {
+                    if (categoriaId !== String(categoria.id)) {
+                      setCategoriaId(String(categoria.id))
+                      setCargando(true)
+                    }
+                  }}
+                  aria-pressed={categoriaId === String(categoria.id)}
                 >
-                  {nombre}
+                  {categoria.nombre}
                 </button>
               ))}
             </div>
             <span>
-              {filtrados.length} {filtrados.length === 1 ? 'libro' : 'libros'}
+              {productos.length} {productos.length === 1 ? 'libro' : 'libros'}
             </span>
           </div>
-          {filtrados.length ? (
+          {productos.length ? (
             <div className="catalog-grid">
-              {filtrados.map((libro) => (
+              {productos.map((libro) => (
                 <ProductoCard key={libro.id} libro={libro} />
               ))}
             </div>
@@ -123,8 +154,13 @@ function CatalogoPage() {
                 className="button button-outline"
                 type="button"
                 onClick={() => {
-                  setBusqueda('')
-                  setCategoria('Todos')
+                  if (busqueda || categoriaId) {
+                    setBusqueda('')
+                    setCategoriaId('')
+                  } else {
+                    setIntento((n) => n + 1)
+                  }
+                  setCargando(true)
                 }}
               >
                 Ver todo el catálogo
