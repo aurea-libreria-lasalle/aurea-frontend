@@ -1,15 +1,11 @@
 import { useEffect, useState } from 'react'
 import FormularioBase from '../components/FormularioBase'
 import Loader from '../components/Loader'
-import { librosDemo } from '../data/librosDemo'
 import { modoDemostracion } from '../services/api'
 import { obtenerCategorias, crearCategoria, actualizarCategoria, desactivarCategoria } from '../services/adminService'
 
-const categoriasDemo = [...new Set(librosDemo.map((libro) => libro.categoria))]
-  .map((nombre, indice) => ({ id: indice + 1, nombre, descripcion: '' }))
-
 function AdminCategoriasPage() {
-  const [categorias, setCategorias] = useState(modoDemostracion ? categoriasDemo : [])
+  const [categorias, setCategorias] = useState([])
   const [editando, setEditando] = useState(null)
   const [cargando, setCargando] = useState(!modoDemostracion)
   const [error, setError] = useState('')
@@ -48,7 +44,7 @@ function AdminCategoriasPage() {
     <>
       <p className="eyebrow">Administración</p>
       <h1>Categorías</h1>
-      {modoDemostracion && <p className="demo-note">Categorías de ejemplo. Guardar y desactivar requieren la API.</p>}
+      {modoDemostracion && <p className="demo-note">Las categorías se mostrarán cuando se conecte la API.</p>}
       {cargando ? (
         <Loader texto="Cargando categorías…" />
       ) : categorias.length ? (
