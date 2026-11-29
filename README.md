@@ -13,11 +13,18 @@ Frontend de la librería Áurea, creado con React y Vite. El diseño sigue `docs
 
 - `/catalogo`: búsqueda, filtros y tarjetas de libros.
 - `/catalogo/1`: detalle de un libro y cantidad hasta el stock disponible.
-- `/carrito`: artículos, cantidades y resumen estimado.
-- `/admin`: maqueta del resumen administrativo.
-- `/mis-pedidos`, `/mi-cuenta` y `/checkout`: pantallas pendientes de integración.
+- `/registro` y `/login`: formularios de cuenta.
+- `/carrito` y `/checkout`: resumen del carrito y formulario de compra.
+- `/mi-cuenta`, `/direcciones` y `/mis-pedidos`: datos y pedidos del cliente.
+- `/admin`: resumen, productos, categorías y pedidos para administración.
 
-Mientras `VITE_API_URL` esté vacío, el catálogo usa los ocho libros del canvas. Los datos del panel administrativo y los cálculos del carrito son únicamente de demostración. No se genera un pedido ni se cobra. Cuando exista el backend, crea un archivo `.env` con `VITE_API_URL=http://localhost:PUERTO/api` y conecta los módulos pendientes con sus endpoints. Nunca subas `.env` a GitHub.
+## Estado de la integración
+
+Mientras `VITE_API_URL` esté vacío, el catálogo usa los ocho libros del canvas. El panel administrativo muestra ejemplos, las demás pantallas permiten revisar su diseño y el carrito funciona localmente. Los formularios avisan que no pueden guardar datos. No se crea un usuario, un pedido ni un cobro real.
+
+Cuando el equipo entregue la API, crea un archivo `.env` con `VITE_API_URL=http://localhost:PUERTO/api`. Confirma con el equipo los nombres de rutas, campos, respuestas y roles antes de dar por terminada la integración. Los archivos de `src/services/` contienen las llamadas propuestas y son el lugar donde se ajusta el contrato. El carrito también deberá sincronizarse con la API. Nunca subas `.env` a GitHub.
+
+El código usa componentes de React, `useState`, `useEffect`, `useContext`, `fetch` y `async/await`, igual que el proyecto trabajado en clase. Se separaron páginas, componentes y servicios para poder encontrar cada parte en VS Code.
 
 ## Imágenes de los libros
 
@@ -38,7 +45,9 @@ npm run build
 4. Búsqueda o filtro de categoría funcionando.
 5. Detalle de un libro con cantidad y stock.
 6. Carrito con un libro agregado y el resumen.
-7. Panel administrativo como maqueta.
-8. Vista móvil del catálogo desde las herramientas de desarrollo del navegador.
+7. Formularios de registro e inicio de sesión, mostrando el aviso de demostración.
+8. Mi cuenta, direcciones, pedidos y checkout.
+9. Panel administrativo con sus cuatro secciones.
+10. Vista móvil del catálogo y de un formulario desde las herramientas de desarrollo del navegador.
 
 Para evidencias del curso, utiliza las instrucciones específicas de tu docente si pide otras capturas.
