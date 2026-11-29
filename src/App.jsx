@@ -1,5 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
-import { CarritoProvider } from './context/CarritoContext'
+import { CarritoProvider } from './context/CarritoProvider'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import CatalogoPage from './pages/CatalogoPage'
