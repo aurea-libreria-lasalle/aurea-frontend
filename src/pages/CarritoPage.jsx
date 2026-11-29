@@ -1,14 +1,24 @@
 import { useContext } from 'react'
 import { Link } from 'react-router-dom'
 import PortadaLibro from '../components/PortadaLibro'
+import Loader from '../components/Loader'
+import MensajeError from '../components/MensajeError'
 import { CarritoContext } from '../context/CarritoContext'
 import { formatoMoneda } from '../utils/formatoMoneda'
 import { modoDemostracion } from '../services/api'
 
 function CarritoPage() {
-  const { articulos, subtotal, cambiarCantidad, eliminar } = useContext(CarritoContext)
-  // Solo para la vista de demostración: el backend calculará estos importes reales.
-  const envioDemo = subtotal >= 999 ? 0 : 99
+  const {
+    articulos, subtotal, costoEnvio, total, cargandoCarrito, errorCarrito,
+    recargarCarrito, cambiarCantidad, eliminar,
+  } = useContext(CarritoContext)
+
+  if (cargandoCarrito && !articulos.length) {
+    return <div className="page-container"><Loader texto="Cargando carrito…" /></div>
+  }
+  if (errorCarrito && !articulos.length) {
+    return <div className="page-container"><MensajeError mensaje={errorCarrito} onReintentar={recargarCarrito} /></div>
+  }
   if (!articulos.length)
     return (
       <div className="page-container empty-cart">
@@ -29,9 +39,10 @@ function CarritoPage() {
           Vista de demostración · El pedido y el cobro requieren la API del equipo.
         </p>
       )}
+      {errorCarrito && <p className="form-error" role="alert">{errorCarrito}</p>}
       <div className="cart-grid">
         <div className="cart-items">
-          {articulos.map(({ producto, cantidad }) => (
+          {articulos.map(({ producto, cantidad, subtotalLinea }) => (
             <article className="cart-item" key={producto.id}>
               <Link to={`/catalogo/${producto.id}`} className="cart-cover">
                 <PortadaLibro libro={producto} />
@@ -41,11 +52,12 @@ function CarritoPage() {
                   <Link to={`/catalogo/${producto.id}`}>{producto.nombre}</Link>
                 </h2>
                 <p>
-                  {producto.autor} · {formatoMoneda(producto.precio)} c/u
+                  {producto.autor && `${producto.autor} · `}{formatoMoneda(producto.precio)} c/u
                 </p>
                 <button
                   className="text-button"
                   type="button"
+                  disabled={cargandoCarrito}
                   onClick={() => eliminar(producto.id)}
                 >
                   Eliminar
@@ -53,7 +65,7 @@ function CarritoPage() {
                 <div className="quantity-control">
                   <button
                     type="button"
-                    disabled={cantidad <= 1}
+                    disabled={cargandoCarrito || cantidad <= 1}
                     onClick={() => cambiarCantidad(producto.id, cantidad - 1)}
                     aria-label={`Quitar un ejemplar de ${producto.nombre}`}
                   >
@@ -62,7 +74,7 @@ function CarritoPage() {
                   <span>{cantidad}</span>
                   <button
                     type="button"
-                    disabled={cantidad >= producto.stock}
+                    disabled={cargandoCarrito || cantidad >= producto.stock}
                     onClick={() => cambiarCantidad(producto.id, cantidad + 1)}
                     aria-label={`Agregar un ejemplar de ${producto.nombre}`}
                   >
@@ -71,7 +83,9 @@ function CarritoPage() {
                 </div>
               </div>
               <strong className="line-price">
-                {formatoMoneda(producto.precio * cantidad)}
+                {modoDemostracion
+                  ? formatoMoneda(producto.precio * cantidad)
+                  : subtotalLinea == null ? '—' : formatoMoneda(subtotalLinea)}
               </strong>
             </article>
           ))}
@@ -84,16 +98,16 @@ function CarritoPage() {
           </div>
           <div>
             <span>Envío</span>
-            <strong>{formatoMoneda(envioDemo)}</strong>
+            <strong>{formatoMoneda(costoEnvio)}</strong>
           </div>
-          {subtotal < 999 && (
+          {modoDemostracion && subtotal < 999 && (
             <p>
               Te faltan {formatoMoneda(999 - subtotal)} para envío gratis (desde $999.00).
             </p>
           )}
           <div className="total-line">
             <span>Total estimado</span>
-            <strong>{formatoMoneda(subtotal + envioDemo)}</strong>
+            <strong>{formatoMoneda(total)}</strong>
           </div>
           <Link className="button button-primary" to="/checkout">
             Continuar al pago

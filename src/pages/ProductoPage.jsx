@@ -14,7 +14,7 @@ function ProductoPage() {
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
   const [intento, setIntento] = useState(0)
-  const { agregar, mensaje, setMensaje } = useContext(CarritoContext)
+  const { agregar, mensaje, setMensaje, errorCarrito } = useContext(CarritoContext)
 
   useEffect(() => {
     const controlador = new AbortController()
@@ -116,6 +116,7 @@ function ProductoPage() {
               </button>
             </p>
           )}
+          {errorCarrito && <p className="form-error" role="alert">{errorCarrito}</p>}
         </div>
       </div>
     </div>
