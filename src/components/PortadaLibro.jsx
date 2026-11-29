@@ -10,6 +10,17 @@ function PortadaLibro({ libro, grande = false }) {
         <span>{libro.nombre}</span>
         <i />
       </div>
+      {libro.imagenUrl && (
+        <img
+          key={libro.imagenUrl}
+          className="book-cover-image"
+          src={libro.imagenUrl}
+          alt=""
+          onError={(evento) => {
+            evento.currentTarget.style.display = 'none'
+          }}
+        />
+      )}
       {libro.stock === 0 && <span className="sold-out">AGOTADO</span>}
     </div>
   )

@@ -19,6 +19,10 @@ Frontend de la librería Áurea, creado con React y Vite. El diseño sigue `docs
 
 Mientras `VITE_API_URL` esté vacío, el catálogo usa los ocho libros del canvas. Los datos del panel administrativo y los cálculos del carrito son únicamente de demostración. No se genera un pedido ni se cobra. Cuando exista el backend, crea un archivo `.env` con `VITE_API_URL=http://localhost:PUERTO/api` y conecta los módulos pendientes con sus endpoints. Nunca subas `.env` a GitHub.
 
+## Imágenes de los libros
+
+Guarda las portadas en `public/libros/`. Por ejemplo, agrega `public/libros/don-quijote.jpg` y en el objeto correspondiente de `src/data/librosDemo.js` escribe `imagenUrl: '/libros/don-quijote.jpg',`. La portada se verá tanto en el catálogo como en el detalle y el carrito. Si el libro no tiene `imagenUrl` o la imagen falla, se muestra la portada de color del canvas. Usa nombres de archivo en minúsculas y sin espacios.
+
 ## Verificación
 
 ```bash
