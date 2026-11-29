@@ -28,7 +28,6 @@ Guarda las portadas en `public/libros/`. Por ejemplo, agrega `public/libros/don-
 ```bash
 npm run lint
 npm run build
-npm run format
 ```
 
 ## Capturas sugeridas para mostrar el avance
