@@ -26,10 +26,14 @@ function validarCampo(campo, valorBruto) {
       return 'Ingresa un número válido.'
     }
     if (campo.min !== undefined && numero < campo.min) {
+      if (campo.mensajeMin) return campo.mensajeMin
       if (campo.nombre === 'precio') {
         return 'El precio debe ser mayor a $0.00.'
       }
       return `El valor mínimo permitido es ${campo.min}.`
+    }
+    if (campo.entero && !Number.isInteger(numero)) {
+      return 'Ingresa un número entero.'
     }
   }
 
@@ -97,8 +101,10 @@ function FormularioBase({ campos, boton = 'Guardar', onGuardar }) {
     <form className="formulario" onSubmit={enviar} noValidate>
       {campos.map((campo) => (
         <label key={campo.nombre} className="form-label">
-          {campo.etiqueta}
-          {campo.obligatorio && <span className="campo-requerido"> *</span>}
+          <span>
+            {campo.etiqueta}
+            {campo.obligatorio && <span className="campo-requerido"> *</span>}
+          </span>
           {campo.opciones ? (
             <select
               name={campo.nombre}
@@ -108,9 +114,12 @@ function FormularioBase({ campos, boton = 'Guardar', onGuardar }) {
               className={erroresCampo[campo.nombre] ? 'input-error' : ''}
             >
               <option value="">Selecciona una opción</option>
-              {campo.opciones.map((opcion) => (
-                <option key={opcion} value={opcion}>{opcion}</option>
-              ))}
+              {/* Cada opción puede ser texto ('Tarjeta') o { valor, etiqueta } ({ valor: 3, etiqueta: 'Aventura' }) */}
+              {campo.opciones.map((opcion) => {
+                const valor = typeof opcion === 'object' ? opcion.valor : opcion
+                const etiqueta = typeof opcion === 'object' ? opcion.etiqueta : opcion
+                return <option key={valor} value={valor}>{etiqueta}</option>
+              })}
             </select>
           ) : campo.tipo === 'textarea' ? (
             <textarea

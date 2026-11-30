@@ -11,6 +11,6 @@ export const crearProducto = (datos) => api('/productos', { method: 'POST', body
 export const actualizarProducto = (id, datos) => api(`/productos/${id}`, { method: 'PUT', body: JSON.stringify(datos) })
 export const desactivarProducto = (id) => api(`/productos/${id}`, { method: 'DELETE' })
 
-export const obtenerPedidosAdmin = (estado = '') => api(`/admin/pedidos${estado ? `?estado=${estado}` : ''}`)
+export const obtenerPedidosAdmin = (estado = '') => api(`/admin/pedidos${estado ? `?estado=${encodeURIComponent(estado)}` : ''}`)
 export const cambiarEstadoPedido = (id, estado) =>
   api(`/admin/pedidos/${id}/estado`, { method: 'PUT', body: JSON.stringify({ estado }) })
