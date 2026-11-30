@@ -16,8 +16,8 @@ function validarCampo(campo, valorBruto) {
     return 'Ingresa un teléfono válido (7–15 dígitos).'
   }
 
-  if (campo.tipo === 'url' && !/^https?:\/\/.+/i.test(texto)) {
-    return 'Ingresa una URL válida (http:// o https://).'
+  if (campo.tipo === 'url' && !/^(https?:\/\/|\/)\S+$/i.test(texto)) {
+    return 'Ingresa una URL válida (http://, https://) o ruta del servidor (/libros/...).'
   }
 
   if (campo.tipo === 'number') {
@@ -133,7 +133,7 @@ function FormularioBase({ campos, boton = 'Guardar', onGuardar }) {
           ) : (
             <input
               name={campo.nombre}
-              type={campo.tipo || 'text'}
+              type={campo.tipo === 'url' ? 'text' : (campo.tipo || 'text')}
               value={valores[campo.nombre]}
               onChange={cambiar}
               required={campo.obligatorio}

@@ -29,7 +29,7 @@ El código usa componentes de React, `useState`, `useEffect`, `useContext`, `fet
 
 ## Imágenes de los libros
 
-Las portadas proporcionadas por el equipo están en `public/libros/`. `src/utils/portadas.js` relaciona los títulos conocidos con esos archivos cuando la API no envía `imagenUrl`. Si un libro no tiene foto asociada o falla la carga, se muestra una portada de color con su título. Una URL enviada por la API tiene prioridad sobre la foto local.
+Las portadas de los libros viven en el backend (`wwwroot/libros/`) y se entregan como archivos estáticos; la API devuelve su ruta en `imagenUrl` (por ejemplo `/libros/don_q.jpg`). Durante el desarrollo, Vite redirige `/libros` hacia el backend o `resolverUrlImagen()` antepone el origen configurado en `VITE_API_URL`. Si un libro no tiene `imagenUrl` o falla la carga de la imagen, `PortadaLibro` muestra una portada editorial ilustrada con su título.
 
 ## Verificación
 

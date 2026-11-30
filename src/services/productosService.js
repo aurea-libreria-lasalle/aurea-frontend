@@ -1,5 +1,4 @@
 import { api } from './api'
-import { portadaLocal } from '../utils/portadas'
 
 export function normalizarProducto(producto) {
   return {
@@ -8,7 +7,7 @@ export function normalizarProducto(producto) {
     categoria: typeof producto.categoria === 'object'
       ? producto.categoria?.nombre || ''
       : producto.categoria || producto.categoriaNombre || '',
-    imagenUrl: producto.imagenUrl || portadaLocal(producto.nombre),
+    imagenUrl: producto.imagenUrl || '',
   }
 }
 
