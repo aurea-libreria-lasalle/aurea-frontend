@@ -2,13 +2,14 @@ import { useContext, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { SesionContext } from '../context/SesionContext'
 import { acceder, registrarCliente } from '../services/authService'
-import { modoDemostracion } from '../services/api'
 
 function Campo({ campo, valor, onChange, error }) {
   return (
     <label className="form-label">
-      {campo.etiqueta}
-      {campo.obligatorio && <span className="campo-requerido"> *</span>}
+      <span>
+        {campo.etiqueta}
+        {campo.obligatorio && <span className="campo-requerido"> *</span>}
+      </span>
       {campo.tipo === 'textarea' ? (
         <textarea
           name={campo.nombre}
@@ -87,11 +88,6 @@ function AccesoPage({ registro = false }) {
 
   async function enviar(evento) {
     evento.preventDefault()
-    if (modoDemostracion) {
-      setErrorGlobal('La API aún no está disponible. No se enviaron tus datos.')
-      return
-    }
-
     const errores = validar()
     if (Object.keys(errores).length) {
       setErroresCampo(errores)
@@ -124,10 +120,6 @@ function AccesoPage({ registro = false }) {
       <p className="eyebrow">Tu espacio en Áurea</p>
       <h1>{registro ? 'Crear cuenta' : 'Iniciar sesión'}</h1>
 
-      {modoDemostracion && (
-        <p className="demo-note">Formulario listo para conectar con la API.</p>
-      )}
-
       <form className="formulario" onSubmit={enviar} noValidate>
         {campos.map((campo) => (
           <Campo
@@ -149,7 +141,7 @@ function AccesoPage({ registro = false }) {
         <button
           className="button button-primary"
           type="submit"
-          disabled={enviando || modoDemostracion}
+          disabled={enviando}
         >
           {enviando ? 'Enviando…' : registro ? 'Crear cuenta' : 'Ingresar'}
         </button>

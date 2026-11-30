@@ -70,7 +70,7 @@ function ProductoPage() {
       <div className="detail-grid">
         <PortadaLibro libro={producto} grande />
         <div className="detail-info">
-          <p className="eyebrow">{producto.autor}</p>
+          {producto.autor && <p className="eyebrow">{producto.autor}</p>}
           <p className="eyebrow muted">{producto.categoria}</p>
           <h1>{producto.nombre}</h1>
           <p className="price">{formatoMoneda(producto.precio)}</p>

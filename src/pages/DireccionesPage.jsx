@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import Loader from '../components/Loader'
 import MensajeError from '../components/MensajeError'
-import { modoDemostracion } from '../services/api'
 import {
   actualizarDireccion,
   crearDireccion,
@@ -95,8 +94,10 @@ function FormDireccion({ inicial = valoresVacios, onGuardar, onCancelar, enviand
     <form className="formulario" onSubmit={enviar} noValidate>
       {camposFormulario.map((campo) => (
         <label key={campo.nombre} className="form-label">
-          {campo.etiqueta}
-          {campo.obligatorio && <span className="campo-requerido"> *</span>}
+          <span>
+            {campo.etiqueta}
+            {campo.obligatorio && <span className="campo-requerido"> *</span>}
+          </span>
           {campo.tipo === 'textarea' ? (
             <textarea
               name={campo.nombre}
@@ -147,7 +148,7 @@ function FormDireccion({ inicial = valoresVacios, onGuardar, onCancelar, enviand
 
 function DireccionesPage() {
   const [direcciones, setDirecciones] = useState([])
-  const [cargando, setCargando] = useState(!modoDemostracion)
+  const [cargando, setCargando] = useState(true)
   const [intento, setIntento] = useState(0)
   const [formKey, setFormKey] = useState(0)
   const [error, setError] = useState('')
@@ -156,8 +157,6 @@ function DireccionesPage() {
   const [exito, setExito] = useState('')
 
   useEffect(() => {
-    if (modoDemostracion) return
-
     const controlador = new AbortController()
     obtenerDirecciones({ signal: controlador.signal })
       .then((datos) => {
@@ -181,10 +180,6 @@ function DireccionesPage() {
   }
 
   async function guardar(datos) {
-    if (modoDemostracion) {
-      setError('La API aún no está disponible. La dirección no se guardó.')
-      return
-    }
     setEnviando(true)
     setError('')
     try {
@@ -247,9 +242,6 @@ function DireccionesPage() {
       <p className="eyebrow">Mi espacio</p>
       <h1>Direcciones de envío</h1>
 
-      {modoDemostracion && (
-        <p className="demo-note">Podrás guardar direcciones cuando esté lista la API.</p>
-      )}
       {error && !cargando && !direcciones.length ? (
         <MensajeError
           titulo="No pudimos cargar tus direcciones"

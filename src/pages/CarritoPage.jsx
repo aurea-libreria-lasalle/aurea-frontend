@@ -5,7 +5,6 @@ import Loader from '../components/Loader'
 import MensajeError from '../components/MensajeError'
 import { CarritoContext } from '../context/CarritoContext'
 import { formatoMoneda } from '../utils/formatoMoneda'
-import { modoDemostracion } from '../services/api'
 
 function CarritoPage() {
   const {
@@ -34,11 +33,6 @@ function CarritoPage() {
     <div className="page-container cart-page">
       <p className="eyebrow">Tu selección</p>
       <h1>Carrito</h1>
-      {modoDemostracion && (
-        <p className="demo-note">
-          Vista de demostración · El pedido y el cobro requieren la API del equipo.
-        </p>
-      )}
       {errorCarrito && <p className="form-error" role="alert">{errorCarrito}</p>}
       <div className="cart-grid">
         <div className="cart-items">
@@ -83,9 +77,7 @@ function CarritoPage() {
                 </div>
               </div>
               <strong className="line-price">
-                {modoDemostracion
-                  ? formatoMoneda(producto.precio * cantidad)
-                  : subtotalLinea == null ? '—' : formatoMoneda(subtotalLinea)}
+                {subtotalLinea == null ? '—' : formatoMoneda(subtotalLinea)}
               </strong>
             </article>
           ))}
@@ -100,11 +92,6 @@ function CarritoPage() {
             <span>Envío</span>
             <strong>{formatoMoneda(costoEnvio)}</strong>
           </div>
-          {modoDemostracion && subtotal < 999 && (
-            <p>
-              Te faltan {formatoMoneda(999 - subtotal)} para envío gratis (desde $999.00).
-            </p>
-          )}
           <div className="total-line">
             <span>Total estimado</span>
             <strong>{formatoMoneda(total)}</strong>
