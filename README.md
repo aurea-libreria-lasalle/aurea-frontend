@@ -29,7 +29,7 @@ El código usa componentes de React, `useState`, `useEffect`, `useContext`, `fet
 
 ## Imágenes de los libros
 
-Las portadas proporcionadas por el equipo están en `public/libros/`. `src/utils/portadas.js` relaciona los títulos conocidos con esos archivos cuando la API no envía `imagenUrl`. Si un libro no tiene foto asociada o falla la carga, se muestra una portada de color con su título. Una URL enviada por la API tiene prioridad sobre la foto local.
+Las portadas las entrega el backend mediante el campo `imagenUrl` de cada producto. El frontend muestra esa URL en el catálogo, el detalle y el carrito. Si no viene una imagen o falla la carga, se muestra una portada ilustrativa con el título. El equipo de backend debe guardar las fotos y servir sus URL.
 
 ## Verificación
 
