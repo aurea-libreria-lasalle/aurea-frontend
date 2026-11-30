@@ -1,17 +1,21 @@
-const URL_API = import.meta.env.VITE_API_URL?.replace(/\/$/, '')
-export const modoDemostracion = !URL_API
+const URL_API = import.meta.env.VITE_API_URL?.replace(/\/$/, '') || '/api'
 
 export async function api(ruta, opciones = {}) {
-  if (!URL_API) throw new Error('La API no está configurada')
   const token = localStorage.getItem('aurea_token')
-  const respuesta = await fetch(`${URL_API}${ruta}`, {
-    ...opciones,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...opciones.headers,
-    },
-  })
+  let respuesta
+  try {
+    respuesta = await fetch(`${URL_API}${ruta}`, {
+      ...opciones,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...opciones.headers,
+      },
+    })
+  } catch (error) {
+    if (error.name === 'AbortError') throw error
+    throw new Error('No se pudo conectar con la API. Comprueba que el backend esté encendido.', { cause: error })
+  }
   if (!respuesta.ok) {
     let problema = {}
     try {

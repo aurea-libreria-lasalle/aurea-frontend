@@ -61,16 +61,6 @@ h1 {
   margin: var(--esp-3) 0 var(--esp-2);
 }
 
-/* Aviso del modo demostración */
-.demo-note {
-  border-left: 2px solid var(--oro);
-  background: var(--oro-claro);
-  padding: 10px 14px;
-  color: var(--texto-2);
-  font-size: 13px;
-  margin: var(--esp-1) 0 var(--esp-3);
-}
-
 /* =========================================================
    2. BOTONES
    ========================================================= */
@@ -237,6 +227,10 @@ h1 {
   color: var(--oro);
 }
 
+.menu-toggle {
+  display: none;
+}
+
 .site-footer {
   margin-top: 96px;
 }
@@ -305,10 +299,6 @@ h1 {
   border-color: var(--oro);
   outline: none;
   box-shadow: 0 0 0 2px rgba(176, 141, 87, 0.3);
-}
-
-.catalog-page > .demo-note {
-  margin-top: var(--esp-4);
 }
 
 .filters {
@@ -1396,20 +1386,53 @@ td .text-button {
   }
 
   .header-inner {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--esp-2);
-    padding: 20px var(--esp-2);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 var(--esp-2);
+    padding: 14px var(--esp-2);
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--oro);
+    background: transparent;
+    color: var(--oro);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
   .site-nav {
+    display: none;
+    grid-column: 1 / -1;
     width: 100%;
-    flex-wrap: wrap;
-    gap: 12px 20px;
+    margin-top: var(--esp-2);
+    padding-top: var(--esp-1);
+    border-top: 1px solid #4a3f32;
+  }
+
+  .site-nav.is-open {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .site-nav a,
+  .nav-button {
+    min-height: 44px;
+    padding: 10px 0;
+    text-align: left;
   }
 
   .site-nav .cart-link {
-    margin-left: auto;
+    justify-content: center;
+    margin-top: var(--esp-1);
+    padding: 10px var(--esp-2);
   }
 
   .catalog-page,
@@ -1421,6 +1444,18 @@ td .text-button {
 
   .catalog-grid {
     gap: var(--esp-2);
+    padding-top: var(--esp-3);
+  }
+
+  .catalog-intro h1 {
+    font-size: clamp(38px, 9vw, 54px);
+  }
+
+  .search-label input,
+  .formulario input,
+  .formulario select,
+  .formulario textarea {
+    font-size: 16px;
   }
 
   .product-card {
@@ -1450,12 +1485,21 @@ td .text-button {
   }
 
   .book-cover-large {
-    max-width: none;
+    max-width: 390px;
+    margin-inline: auto;
   }
 
   .cart-item {
     grid-template-columns: 72px 1fr;
     gap: 14px;
+  }
+
+  .cart-item-details {
+    min-width: 0;
+  }
+
+  .cart-item-details h2 {
+    overflow-wrap: anywhere;
   }
 
   .line-price {
@@ -1464,6 +1508,7 @@ td .text-button {
 
   .summary-card {
     position: static;
+    padding: var(--esp-3);
   }
 
   .admin-layout {
@@ -1513,10 +1558,44 @@ td .text-button {
     flex-direction: column;
     align-items: flex-start;
   }
+
+  .row-actions,
+  .card-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .form-actions .button,
+  .formulario > .button {
+    width: 100%;
+  }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 480px) {
   .catalog-grid {
     grid-template-columns: 1fr;
+  }
+
+  .product-card {
+    width: 100%;
+    max-width: 400px;
+    margin-inline: auto;
+    padding: var(--esp-2);
+  }
+
+  .filter-buttons {
+    gap: var(--esp-1);
+  }
+
+  .filter-button {
+    padding-inline: 12px;
+  }
+
+  .detail-grid {
+    gap: var(--esp-3);
+  }
+
+  .summary-card > div {
+    flex-wrap: wrap;
   }
 }

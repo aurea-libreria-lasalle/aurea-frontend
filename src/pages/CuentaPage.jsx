@@ -2,7 +2,6 @@ import { useContext, useEffect, useState } from 'react'
 import Loader from '../components/Loader'
 import MensajeError from '../components/MensajeError'
 import { SesionContext } from '../context/SesionContext'
-import { modoDemostracion } from '../services/api'
 import { obtenerPerfil, guardarPerfil } from '../services/clienteService'
 
 const camposBase = [
@@ -14,7 +13,7 @@ const camposBase = [
 
 function CuentaPage() {
   const { usuario, iniciarSesion, token } = useContext(SesionContext)
-  const puedeConsultar = !modoDemostracion && Boolean(token)
+  const puedeConsultar = Boolean(token)
 
   const [valores, setValores] = useState({
     nombre: usuario?.nombre || '',
@@ -84,11 +83,6 @@ function CuentaPage() {
 
   async function guardar(evento) {
     evento.preventDefault()
-    if (modoDemostracion) {
-      setErrorGuardar('La API aún no está disponible. No se guardaron tus datos.')
-      return
-    }
-
     const errores = validar()
     if (Object.keys(errores).length) {
       setErroresCampo(errores)
@@ -140,16 +134,15 @@ function CuentaPage() {
     <div className="page-container form-page">
       <p className="eyebrow">Mi espacio</p>
       <h1>Mi cuenta</h1>
-      {modoDemostracion && (
-        <p className="demo-note">Vista del formulario. Tus datos no se guardan todavía.</p>
-      )}
       {errorGuardar && <p className="form-error" role="alert">{errorGuardar}</p>}
 
       <form className="formulario" onSubmit={guardar} noValidate>
         {camposBase.map((campo) => (
           <label key={campo.nombre} className="form-label">
-            {campo.etiqueta}
-            {campo.obligatorio && <span className="campo-requerido"> *</span>}
+            <span>
+              {campo.etiqueta}
+              {campo.obligatorio && <span className="campo-requerido"> *</span>}
+            </span>
             <input
               name={campo.nombre}
               type={campo.tipo || 'text'}
@@ -174,7 +167,7 @@ function CuentaPage() {
         <button
           className="button button-primary"
           type="submit"
-          disabled={enviando || modoDemostracion}
+          disabled={enviando}
         >
           {enviando ? 'Guardando…' : 'Guardar cambios'}
         </button>
