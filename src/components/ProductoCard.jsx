@@ -19,7 +19,7 @@ function ProductoCard({ libro }) {
       <h2>
         <Link to={`/catalogo/${libro.id}`}>{libro.nombre}</Link>
       </h2>
-      <p className="author">{libro.autor}</p>
+      {libro.autor && <p className="author">{libro.autor}</p>}
       <p className="price">{formatoMoneda(libro.precio)}</p>
       <button
         className="button button-primary"

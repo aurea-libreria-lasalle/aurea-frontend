@@ -4,7 +4,6 @@ import Loader from '../components/Loader'
 import MensajeError from '../components/MensajeError'
 import { CarritoContext } from '../context/CarritoContext'
 import { obtenerCategoriasCatalogo, obtenerProductos } from '../services/productosService'
-import { modoDemostracion } from '../services/api'
 
 function CatalogoPage() {
   const [productos, setProductos] = useState([])
@@ -79,11 +78,6 @@ function CatalogoPage() {
           />
         </label>
       </section>
-      {modoDemostracion && (
-        <p className="demo-note">
-          El catálogo mostrará los libros cuando se conecte la API del equipo.
-        </p>
-      )}
       {mensaje && (
         <div className="success-message" role="status">
           {mensaje}
@@ -148,27 +142,23 @@ function CatalogoPage() {
             </div>
           ) : (
             <div className="state-box">
-              <h2>{modoDemostracion ? 'Catálogo pendiente de conexión' : 'No encontramos libros'}</h2>
-              <p>{modoDemostracion
-                ? 'Los productos aparecerán aquí cuando esté lista la API.'
-                : 'Prueba otra búsqueda o categoría.'}</p>
-              {!modoDemostracion && (
-                <button
-                  className="button button-outline"
-                  type="button"
-                  onClick={() => {
-                    if (busqueda || categoriaId) {
-                      setBusqueda('')
-                      setCategoriaId('')
-                    } else {
-                      setIntento((n) => n + 1)
-                    }
-                    setCargando(true)
-                  }}
-                >
-                  Ver todo el catálogo
-                </button>
-              )}
+              <h2>No encontramos libros</h2>
+              <p>Prueba otra búsqueda o categoría.</p>
+              <button
+                className="button button-outline"
+                type="button"
+                onClick={() => {
+                  if (busqueda || categoriaId) {
+                    setBusqueda('')
+                    setCategoriaId('')
+                  } else {
+                    setIntento((n) => n + 1)
+                  }
+                  setCargando(true)
+                }}
+              >
+                Ver todo el catálogo
+              </button>
             </div>
           )}
         </>

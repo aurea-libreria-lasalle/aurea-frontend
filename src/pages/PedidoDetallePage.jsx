@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Loader from '../components/Loader'
 import MensajeError from '../components/MensajeError'
-import { modoDemostracion } from '../services/api'
 import { cancelarPedido, obtenerPedido } from '../services/clienteService'
 import { formatoMoneda } from '../utils/formatoMoneda'
 
@@ -24,15 +23,13 @@ function formatearFecha(fechaTexto) {
 function PedidoDetallePage() {
   const { id } = useParams()
   const [pedido, setPedido] = useState(null)
-  const [cargando, setCargando] = useState(!modoDemostracion)
+  const [cargando, setCargando] = useState(true)
   const [intento, setIntento] = useState(0)
   const [cancelando, setCancelando] = useState(false)
   const [error, setError] = useState('')
   const [exito, setExito] = useState('')
 
   useEffect(() => {
-    if (modoDemostracion) return
-
     const controlador = new AbortController()
     obtenerPedido(id, { signal: controlador.signal })
       .then((datos) => {

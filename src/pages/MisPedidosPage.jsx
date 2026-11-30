@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Loader from '../components/Loader'
 import MensajeError from '../components/MensajeError'
-import { modoDemostracion } from '../services/api'
 import { cancelarPedido, obtenerPedidos } from '../services/clienteService'
 import { formatoMoneda } from '../utils/formatoMoneda'
 
@@ -21,15 +20,13 @@ function formatearFecha(fechaTexto) {
 
 function MisPedidosPage() {
   const [pedidos, setPedidos] = useState([])
-  const [cargando, setCargando] = useState(!modoDemostracion)
+  const [cargando, setCargando] = useState(true)
   const [intento, setIntento] = useState(0)
   const [cancelandoId, setCancelandoId] = useState(null)
   const [error, setError] = useState('')
   const [exito, setExito] = useState('')
 
   useEffect(() => {
-    if (modoDemostracion) return
-
     const controlador = new AbortController()
     obtenerPedidos({ signal: controlador.signal })
       .then((datos) => {
@@ -72,9 +69,6 @@ function MisPedidosPage() {
     <div className="page-container content-page">
       <p className="eyebrow">Mi espacio</p>
       <h1>Mis pedidos</h1>
-      {modoDemostracion && (
-        <p className="demo-note">Aquí aparecerán tus pedidos cuando se conecte la API.</p>
-      )}
 
       {error && !cargando && !pedidos.length ? (
         <MensajeError
