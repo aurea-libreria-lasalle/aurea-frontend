@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Loader from '../components/Loader'
 import MensajeError from '../components/MensajeError'
 import { modoDemostracion } from '../services/api'
@@ -32,14 +32,23 @@ const valoresVacios = {
   predeterminada: false,
 }
 
-function FormDireccion({ inicial = valoresVacios, onGuardar, onCancelar, enviando }) {
-  const [valores, setValores] = useState(inicial)
-  const [errores, setErrores] = useState({})
+function obtenerValoresEdicion(direccion) {
+  return {
+    calle: direccion.calle || '',
+    numeroExterior: direccion.numeroExterior || '',
+    numeroInterior: direccion.numeroInterior || '',
+    colonia: direccion.colonia || '',
+    ciudad: direccion.ciudad || '',
+    estado: direccion.estado || '',
+    codigoPostal: String(direccion.codigoPostal || ''),
+    referencias: direccion.referencias || '',
+    predeterminada: Boolean(direccion.predeterminada),
+  }
+}
 
-  useEffect(() => {
-    setValores(inicial)
-    setErrores({})
-  }, [inicial])
+function FormDireccion({ inicial = valoresVacios, onGuardar, onCancelar, enviando }) {
+  const [valores, setValores] = useState(() => ({ ...valoresVacios, ...inicial }))
+  const [errores, setErrores] = useState({})
 
   function cambiar(e) {
     const { name, value, type, checked } = e.target
@@ -112,7 +121,7 @@ function FormDireccion({ inicial = valoresVacios, onGuardar, onCancelar, enviand
         </label>
       ))}
 
-      <label className="checkbox-label" style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '8px 0' }}>
+      <label className="checkbox-label">
         <input
           type="checkbox"
           name="predeterminada"
@@ -139,27 +148,37 @@ function FormDireccion({ inicial = valoresVacios, onGuardar, onCancelar, enviand
 function DireccionesPage() {
   const [direcciones, setDirecciones] = useState([])
   const [cargando, setCargando] = useState(!modoDemostracion)
+  const [intento, setIntento] = useState(0)
+  const [formKey, setFormKey] = useState(0)
   const [error, setError] = useState('')
   const [editando, setEditando] = useState(null)
   const [enviando, setEnviando] = useState(false)
   const [exito, setExito] = useState('')
 
-  const cargarDirecciones = useCallback(() => {
-    if (modoDemostracion) {
-      setCargando(false)
-      return
-    }
+  useEffect(() => {
+    if (modoDemostracion) return
+
+    const controlador = new AbortController()
+    obtenerDirecciones({ signal: controlador.signal })
+      .then((datos) => {
+        setDirecciones(datos || [])
+        setError('')
+      })
+      .catch((fallo) => {
+        if (fallo.name !== 'AbortError') setError(fallo.message)
+      })
+      .finally(() => {
+        if (!controlador.signal.aborted) setCargando(false)
+      })
+
+    return () => controlador.abort()
+  }, [intento])
+
+  function reintentar() {
     setCargando(true)
     setError('')
-    obtenerDirecciones()
-      .then((datos) => setDirecciones(datos || []))
-      .catch((fallo) => setError(fallo.message))
-      .finally(() => setCargando(false))
-  }, [])
-
-  useEffect(() => {
-    cargarDirecciones()
-  }, [cargarDirecciones])
+    setIntento((n) => n + 1)
+  }
 
   async function guardar(datos) {
     if (modoDemostracion) {
@@ -172,12 +191,13 @@ function DireccionesPage() {
       if (editando) {
         await actualizarDireccion(editando, datos)
         setExito('Dirección actualizada correctamente.')
+        setEditando(null)
       } else {
         await crearDireccion(datos)
         setExito('Dirección registrada correctamente.')
+        setFormKey((k) => k + 1)
       }
       setDirecciones(await obtenerDirecciones())
-      setEditando(null)
       setTimeout(() => setExito(''), 3000)
     } catch (fallo) {
       setError(fallo.message)
@@ -222,21 +242,6 @@ function DireccionesPage() {
     }
   }
 
-  const direccionEnEdicion = direcciones.find((d) => d.id === editando)
-  const valorInicial = editando && direccionEnEdicion
-    ? {
-        calle: direccionEnEdicion.calle || '',
-        numeroExterior: direccionEnEdicion.numeroExterior || '',
-        numeroInterior: direccionEnEdicion.numeroInterior || '',
-        colonia: direccionEnEdicion.colonia || '',
-        ciudad: direccionEnEdicion.ciudad || '',
-        estado: direccionEnEdicion.estado || '',
-        codigoPostal: String(direccionEnEdicion.codigoPostal || ''),
-        referencias: direccionEnEdicion.referencias || '',
-        predeterminada: Boolean(direccionEnEdicion.predeterminada),
-      }
-    : valoresVacios
-
   return (
     <div className="page-container content-page">
       <p className="eyebrow">Mi espacio</p>
@@ -249,7 +254,7 @@ function DireccionesPage() {
         <MensajeError
           titulo="No pudimos cargar tus direcciones"
           mensaje={error}
-          onReintentar={cargarDirecciones}
+          onReintentar={reintentar}
         />
       ) : null}
 
@@ -274,12 +279,10 @@ function DireccionesPage() {
                 </p>
                 {direccion.referencias && <p className="muted">{direccion.referencias}</p>}
                 {direccion.predeterminada ? (
-                  <p className="eyebrow" style={{ color: 'var(--oro-texto)', fontWeight: 600 }}>
-                    ★ Dirección predeterminada
-                  </p>
+                  <p className="eyebrow">★ Dirección predeterminada</p>
                 ) : null}
               </div>
-              <div className="card-actions" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginTop: '12px' }}>
+              <div className="card-actions">
                 {!direccion.predeterminada && (
                   <button
                     className="text-button"
@@ -305,10 +308,11 @@ function DireccionesPage() {
                 </button>
               </div>
               {editando === direccion.id && (
-                <div className="edit-inline" style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid var(--linea)' }}>
+                <div className="edit-inline">
                   <h3>Editar dirección</h3>
                   <FormDireccion
-                    inicial={valorInicial}
+                    key={`editar-${direccion.id}`}
+                    inicial={obtenerValoresEdicion(direccion)}
                     onGuardar={guardar}
                     onCancelar={() => setEditando(null)}
                     enviando={enviando}
@@ -326,6 +330,7 @@ function DireccionesPage() {
         <section className="form-section">
           <h2>Agregar nueva dirección</h2>
           <FormDireccion
+            key={`nueva-${formKey}`}
             onGuardar={guardar}
             enviando={enviando}
           />

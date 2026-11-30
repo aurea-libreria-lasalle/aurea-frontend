@@ -18,11 +18,12 @@ function CheckoutPage() {
 
   useEffect(() => {
     if (modoDemostracion) return
-    obtenerDirecciones()
+
+    const controlador = new AbortController()
+    obtenerDirecciones({ signal: controlador.signal })
       .then((datos) => {
         const lista = datos || []
         setDirecciones(lista)
-        // Preseleccionar dirección predeterminada si existe, o la primera
         const predeterminada = lista.find((d) => d.predeterminada)
         if (predeterminada) {
           setDireccionId(String(predeterminada.id))
@@ -30,8 +31,14 @@ function CheckoutPage() {
           setDireccionId(String(lista[0].id))
         }
       })
-      .catch((fallo) => setError(fallo.message))
-      .finally(() => setCargandoDirecciones(false))
+      .catch((fallo) => {
+        if (fallo.name !== 'AbortError') setError(fallo.message)
+      })
+      .finally(() => {
+        if (!controlador.signal.aborted) setCargandoDirecciones(false)
+      })
+
+    return () => controlador.abort()
   }, [])
 
   async function confirmar(evento) {
@@ -59,7 +66,6 @@ function CheckoutPage() {
         direccionId: Number(direccionId),
         metodoPago,
       })
-      // Recargar el carrito para sincronizar el estado vaciado por el backend
       if (recargarCarrito) {
         await recargarCarrito()
       }
@@ -118,11 +124,9 @@ function CheckoutPage() {
             </label>
           )}
 
-          <div style={{ marginBottom: '16px' }}>
-            <Link to="/direcciones" className="text-button" style={{ textDecoration: 'underline' }}>
-              + Administrar o agregar nueva dirección
-            </Link>
-          </div>
+          <p className="form-help">
+            <Link to="/direcciones">+ Administrar o agregar nueva dirección</Link>
+          </p>
 
           <label className="form-label">
             Método de pago
@@ -155,23 +159,23 @@ function CheckoutPage() {
         <aside className="summary-card">
           <p className="eyebrow">Tu pedido</p>
           {articulos.map(({ producto, cantidad }) => (
-            <div key={producto.id} style={{ display: 'flex', justifyContent: 'space-between', margin: '8px 0' }}>
+            <div key={producto.id}>
               <span>{producto.nombre} × {cantidad}</span>
               <strong>{formatoMoneda(producto.precio * cantidad)}</strong>
             </div>
           ))}
 
-          <div className="total-line" style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--linea)', paddingTop: '10px', marginTop: '12px' }}>
+          <div>
             <span>Subtotal</span>
             <strong>{formatoMoneda(subtotal)}</strong>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', margin: '8px 0' }}>
+          <div>
             <span>Envío</span>
             <strong>{costoEnvio === 0 ? 'Gratis' : formatoMoneda(costoEnvio)}</strong>
           </div>
 
-          <div className="total-line" style={{ display: 'flex', justifyContent: 'space-between', borderTop: '2px solid var(--oro)', paddingTop: '12px', marginTop: '12px', fontSize: '18px' }}>
+          <div className="total-line">
             <span>Total final</span>
             <strong>{formatoMoneda(total)}</strong>
           </div>
