@@ -1,4 +1,12 @@
 const URL_API = import.meta.env.VITE_API_URL?.replace(/\/$/, '') || '/api'
+const ORIGEN_BACKEND = /^https?:\/\//i.test(URL_API) ? URL_API.replace(/\/api$/i, '') : ''
+
+export function resolverUrlImagen(imagenUrl = '') {
+  const ruta = String(imagenUrl ?? '').trim()
+  if (!ruta) return ''
+  if (/^https?:\/\//i.test(ruta)) return ruta
+  return ruta.startsWith('/') ? `${ORIGEN_BACKEND}${ruta}` : `${ORIGEN_BACKEND}/${ruta}`
+}
 
 export async function api(ruta, opciones = {}) {
   const token = localStorage.getItem('aurea_token')

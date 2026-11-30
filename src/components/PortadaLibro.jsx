@@ -1,4 +1,8 @@
+import { resolverUrlImagen } from '../services/api'
+
 function PortadaLibro({ libro, grande = false }) {
+  const urlImagen = resolverUrlImagen(libro.imagenUrl)
+
   return (
     <div
       className={`book-cover${grande ? ' book-cover-large' : ''}`}
@@ -10,11 +14,11 @@ function PortadaLibro({ libro, grande = false }) {
         <span>{libro.nombre}</span>
         <i />
       </div>
-      {libro.imagenUrl && (
+      {urlImagen && (
         <img
-          key={libro.imagenUrl}
+          key={urlImagen}
           className="book-cover-image"
-          src={libro.imagenUrl}
+          src={urlImagen}
           alt=""
           loading={grande ? 'eager' : 'lazy'}
           decoding="async"

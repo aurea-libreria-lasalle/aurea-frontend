@@ -7,6 +7,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': 'http://localhost:5004',
+      '/libros': 'http://localhost:5004',
     },
   },
 })
