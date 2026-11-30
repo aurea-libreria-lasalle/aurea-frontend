@@ -1,9 +1,50 @@
 import { useState } from 'react'
 
+function validarCampo(campo, valorBruto) {
+  const texto = String(valorBruto ?? '').trim()
+
+  if (campo.obligatorio && !texto) {
+    return `El campo ${campo.etiqueta.toLowerCase()} es obligatorio.`
+  }
+  if (!texto) return ''
+
+  if (campo.tipo === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(texto)) {
+    return 'Ingresa un correo electrónico válido.'
+  }
+
+  if (campo.tipo === 'tel' && !/^\d{7,15}$/.test(texto.replace(/\s|-/g, ''))) {
+    return 'Ingresa un teléfono válido (7–15 dígitos).'
+  }
+
+  if (campo.tipo === 'url' && !/^https?:\/\/.+/i.test(texto)) {
+    return 'Ingresa una URL válida (http:// o https://).'
+  }
+
+  if (campo.tipo === 'number') {
+    const numero = Number(texto)
+    if (Number.isNaN(numero)) {
+      return 'Ingresa un número válido.'
+    }
+    if (campo.min !== undefined && numero < campo.min) {
+      if (campo.nombre === 'precio') {
+        return 'El precio debe ser mayor a $0.00.'
+      }
+      return `El valor mínimo permitido es ${campo.min}.`
+    }
+  }
+
+  if (campo.minLength && texto.length < campo.minLength) {
+    return `Debe tener al menos ${campo.minLength} caracteres.`
+  }
+
+  return ''
+}
+
 function FormularioBase({ campos, boton = 'Guardar', onGuardar }) {
   const [valores, setValores] = useState(() =>
     Object.fromEntries(campos.map((campo) => [campo.nombre, campo.valor ?? ''])),
   )
+  const [erroresCampo, setErroresCampo] = useState({})
   const [mensaje, setMensaje] = useState('')
   const [exito, setExito] = useState(false)
   const [enviando, setEnviando] = useState(false)
@@ -11,19 +52,35 @@ function FormularioBase({ campos, boton = 'Guardar', onGuardar }) {
   function cambiar(evento) {
     const { name, value } = evento.target
     setValores((actuales) => ({ ...actuales, [name]: value }))
+    setErroresCampo((actuales) => ({ ...actuales, [name]: '' }))
     setMensaje('')
   }
 
-  async function enviar(evento) {
-    evento.preventDefault()
+  function validarFormulario() {
+    const errores = {}
+    for (const campo of campos) {
+      const error = validarCampo(campo, valores[campo.nombre])
+      if (error) errores[campo.nombre] = error
+    }
     if (
       valores.confirmarPassword !== undefined &&
       valores.password !== valores.confirmarPassword
     ) {
-      setMensaje('Las contraseñas no coinciden.')
+      errores.confirmarPassword = 'Las contraseñas no coinciden.'
+    }
+    return errores
+  }
+
+  async function enviar(evento) {
+    evento.preventDefault()
+    const errores = validarFormulario()
+    if (Object.keys(errores).length) {
+      setErroresCampo(errores)
       return
     }
+
     setEnviando(true)
+    setMensaje('')
     try {
       await onGuardar(valores)
       setExito(true)
@@ -37,16 +94,18 @@ function FormularioBase({ campos, boton = 'Guardar', onGuardar }) {
   }
 
   return (
-    <form className="formulario" onSubmit={enviar}>
+    <form className="formulario" onSubmit={enviar} noValidate>
       {campos.map((campo) => (
-        <label key={campo.nombre}>
+        <label key={campo.nombre} className="form-label">
           {campo.etiqueta}
+          {campo.obligatorio && <span className="campo-requerido"> *</span>}
           {campo.opciones ? (
             <select
               name={campo.nombre}
               value={valores[campo.nombre]}
               onChange={cambiar}
               required={campo.obligatorio}
+              className={erroresCampo[campo.nombre] ? 'input-error' : ''}
             >
               <option value="">Selecciona una opción</option>
               {campo.opciones.map((opcion) => (
@@ -60,6 +119,7 @@ function FormularioBase({ campos, boton = 'Guardar', onGuardar }) {
               onChange={cambiar}
               rows="3"
               required={campo.obligatorio}
+              className={erroresCampo[campo.nombre] ? 'input-error' : ''}
             />
           ) : (
             <input
@@ -71,7 +131,11 @@ function FormularioBase({ campos, boton = 'Guardar', onGuardar }) {
               min={campo.min}
               step={campo.step}
               minLength={campo.minLength}
+              className={erroresCampo[campo.nombre] ? 'input-error' : ''}
             />
+          )}
+          {erroresCampo[campo.nombre] && (
+            <span className="campo-error-msg">{erroresCampo[campo.nombre]}</span>
           )}
         </label>
       ))}
