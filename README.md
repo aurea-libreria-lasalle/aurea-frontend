@@ -6,8 +6,9 @@ Frontend de la librería Áurea, creado con React y Vite. El diseño sigue `docs
 
 1. En GitHub Desktop, abre **Repository → Open in Visual Studio Code**.
 2. En VS Code, abre **Terminal → New Terminal**.
-3. Ejecuta `npm install` la primera vez y después `npm run dev`.
-4. Abre la dirección local que muestra Vite, normalmente `http://localhost:5173`.
+3. Inicia el backend en otra terminal con `dotnet run --launch-profile http` desde `aurea-backend`.
+4. Ejecuta `npm install` la primera vez y después `npm run dev`.
+5. Abre la dirección local que muestra Vite, normalmente `http://localhost:5173`.
 
 ## Pantallas disponibles
 
@@ -20,15 +21,15 @@ Frontend de la librería Áurea, creado con React y Vite. El diseño sigue `docs
 
 ## Estado de la integración
 
-Mientras `VITE_API_URL` esté vacío, el catálogo y las listas de productos y categorías se muestran sin datos. El panel administrativo conserva cifras y pedidos de ejemplo en otras secciones. Las demás pantallas permiten revisar su diseño y el carrito funciona localmente, aunque no hay libros para agregar. Los formularios avisan que no pueden guardar datos. No se crea un usuario, un pedido ni un cobro real.
+El frontend consulta `/api` de forma predeterminada. Durante el desarrollo, Vite envía esas peticiones al backend en `http://localhost:5004`. Si el backend está apagado, las páginas muestran un error con opción de reintentar; ya no hay acceso ni datos de demostración.
 
-Cuando el equipo entregue la API, crea un archivo `.env` con `VITE_API_URL=http://localhost:PUERTO/api`. Confirma con el equipo los nombres de rutas, campos, respuestas y roles antes de dar por terminada la integración. Los archivos de `src/services/` contienen las llamadas propuestas y son el lugar donde se ajusta el contrato. Nunca subas `.env` a GitHub.
+Si la API corre en otra dirección, crea un archivo `.env.local` con `VITE_API_URL=http://localhost:PUERTO/api` y reinicia Vite. El backend debe permitir el origen del navegador mediante CORS cuando se usa una URL directa. No subas `.env.local` ni contraseñas a GitHub. El inicio de sesión, el carrito y las compras requieren que el backend termine la autenticación JWT.
 
 El código usa componentes de React, `useState`, `useEffect`, `useContext`, `fetch` y `async/await`, igual que el proyecto trabajado en clase. Se separaron páginas, componentes y servicios para poder encontrar cada parte en VS Code.
 
 ## Imágenes de los libros
 
-Guarda las portadas en `public/libros/`. Por ejemplo, agrega `public/libros/don-quijote.jpg` y haz que la API devuelva `imagenUrl: '/libros/don-quijote.jpg'` para ese producto. La portada se verá tanto en el catálogo como en el detalle y el carrito. Si el libro no tiene `imagenUrl` o la imagen falla, se muestra una portada de color. Usa nombres de archivo en minúsculas y sin espacios.
+Las portadas proporcionadas por el equipo están en `public/libros/`. `src/utils/portadas.js` relaciona los títulos conocidos con esos archivos cuando la API no envía `imagenUrl`. Si un libro no tiene foto asociada o falla la carga, se muestra una portada de color con su título. Una URL enviada por la API tiene prioridad sobre la foto local.
 
 ## Verificación
 
@@ -41,11 +42,11 @@ npm run build
 
 1. VS Code con el explorador abierto y las carpetas `components`, `pages`, `context` y `services` visibles.
 2. La terminal mostrando `npm run dev` y la dirección local.
-3. Catálogo completo en el navegador, cuando esté conectada la API.
-4. Búsqueda o filtro de categoría funcionando, cuando esté conectada la API.
-5. Detalle de un libro con cantidad y stock, cuando esté conectada la API.
-6. Carrito con un libro agregado y el resumen, cuando esté conectada la API.
-7. Formularios de registro e inicio de sesión, mostrando el aviso de demostración.
+3. Catálogo completo en el navegador con la API encendida.
+4. Búsqueda o filtro de categoría funcionando.
+5. Detalle de un libro con cantidad y stock.
+6. Carrito con un libro agregado y el resumen, cuando esté lista la autenticación.
+7. Formularios de registro e inicio de sesión.
 8. Mi cuenta, direcciones, pedidos y checkout.
 9. Panel administrativo con sus cuatro secciones.
 10. Vista móvil del catálogo y de un formulario desde las herramientas de desarrollo del navegador.

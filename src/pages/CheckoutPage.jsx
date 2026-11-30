@@ -2,7 +2,6 @@ import { useContext, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Loader from '../components/Loader'
 import { CarritoContext } from '../context/CarritoContext'
-import { modoDemostracion } from '../services/api'
 import { crearPedido, obtenerDirecciones } from '../services/clienteService'
 import { formatoMoneda } from '../utils/formatoMoneda'
 
@@ -11,14 +10,12 @@ function CheckoutPage() {
   const [direcciones, setDirecciones] = useState([])
   const [direccionId, setDireccionId] = useState('')
   const [metodoPago, setMetodoPago] = useState('')
-  const [cargandoDirecciones, setCargandoDirecciones] = useState(!modoDemostracion)
+  const [cargandoDirecciones, setCargandoDirecciones] = useState(true)
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
   const navegar = useNavigate()
 
   useEffect(() => {
-    if (modoDemostracion) return
-
     const controlador = new AbortController()
     obtenerDirecciones({ signal: controlador.signal })
       .then((datos) => {
@@ -55,11 +52,6 @@ function CheckoutPage() {
       return
     }
 
-    if (modoDemostracion) {
-      setError('El pedido no se puede confirmar en modo demostración.')
-      return
-    }
-
     setEnviando(true)
     try {
       const pedido = await crearPedido({
@@ -93,10 +85,6 @@ function CheckoutPage() {
     <div className="page-container content-page">
       <p className="eyebrow">Último paso</p>
       <h1>Finalizar compra</h1>
-      {modoDemostracion && (
-        <p className="demo-note">El pedido no se puede confirmar hasta conectar la API.</p>
-      )}
-
       <div className="cart-grid">
         <form className="formulario" onSubmit={confirmar} noValidate>
           {cargandoDirecciones ? (
@@ -150,7 +138,7 @@ function CheckoutPage() {
           <button
             className="button button-primary"
             type="submit"
-            disabled={modoDemostracion || enviando || !direcciones.length}
+            disabled={enviando || !direcciones.length}
           >
             {enviando ? 'Confirmando pedido…' : 'Confirmar pedido'}
           </button>

@@ -16,6 +16,8 @@ function PortadaLibro({ libro, grande = false }) {
           className="book-cover-image"
           src={libro.imagenUrl}
           alt=""
+          loading={grande ? 'eager' : 'lazy'}
+          decoding="async"
           onError={(evento) => {
             evento.currentTarget.style.display = 'none'
           }}
